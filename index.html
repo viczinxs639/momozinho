@@ -1,0 +1,587 @@
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Georgia,serif;background:#08081a;color:#f0e8ff;min-height:100vh;overflow-x:hidden}
+canvas#sc{position:fixed;inset:0;z-index:0;pointer-events:none}
+#pc{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.hp{position:absolute;opacity:0;animation:fu linear infinite;font-size:13px}
+@keyframes fu{0%{opacity:0;transform:translateY(0) rotate(-8deg) scale(.7)}15%{opacity:.7}85%{opacity:.1}100%{opacity:0;transform:translateY(-100vh) rotate(8deg) scale(1.1)}}
+.app{position:relative;z-index:2;max-width:430px;margin:0 auto;padding:0 16px 80px}
+.scr{display:none;animation:fi .65s ease}
+.scr.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.gl{background:rgba(255,255,255,0.055);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:20px}
+.gl2{background:rgba(255,255,255,0.07);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);border-radius:16px}
+.nav-top{display:flex;align-items:center;gap:10px;padding:18px 0 6px}
+.bk{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:50%;width:34px;height:34px;color:#f0e8ff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.bk:hover{background:rgba(255,255,255,.15)}
+.nt{font-size:17px;font-weight:300;color:#f5e6ff;letter-spacing:.5px}
+.sep{height:1px;background:rgba(255,255,255,.05);margin:14px 0}
+.ht{text-align:center;padding:44px 0 20px}
+.hn{font-size:27px;font-weight:300;color:#f5e6ff;letter-spacing:2.5px;margin-bottom:4px}
+.hsub{font-size:11px;color:rgba(220,190,255,.5);letter-spacing:3px;text-transform:uppercase;margin-bottom:18px}
+.hline{width:40px;height:1px;background:rgba(220,160,200,.3);margin:0 auto}
+.dph{font-size:13px;color:rgba(255,200,220,.65);font-style:italic;padding:12px 18px;border-left:2px solid rgba(255,160,200,.25);margin:20px 0 10px;line-height:1.7}
+#ticker{font-size:12px;color:rgba(220,190,255,.45);text-align:center;padding:8px 0 16px;font-style:italic;transition:opacity .4s;min-height:28px}
+.hmsg{padding:22px;margin-bottom:18px;text-align:center;line-height:1.95;font-size:14.5px;color:#ead8f8}
+.hmsg .vsub{font-size:12px;color:rgba(200,180,220,.55);margin-top:14px;font-style:italic}
+.bg2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.bs{padding:15px 10px;text-align:center;cursor:pointer;transition:all .25s;border-radius:15px;font-size:12px;color:#ead8f8;line-height:1.5;border:1px solid rgba(255,255,255,.08)}
+.bs:hover{background:rgba(255,255,255,.11);transform:translateY(-2px);border-color:rgba(255,255,255,.16)}
+.bs .ic{font-size:22px;display:block;margin-bottom:5px}
+.btn{display:block;width:100%;padding:13px 18px;background:rgba(255,160,200,.13);border:1px solid rgba(255,160,200,.25);border-radius:13px;color:#f5d0e8;font-size:13.5px;cursor:pointer;text-align:center;transition:all .25s;margin-bottom:9px;font-family:Georgia,serif}
+.btn:hover{background:rgba(255,160,200,.24);transform:translateY(-1px)}
+.btnb{background:rgba(150,180,255,.12);border-color:rgba(150,180,255,.25);color:#d0dcff}
+.btnb:hover{background:rgba(150,180,255,.22)}
+.btnw{background:rgba(255,200,150,.1);border-color:rgba(255,200,150,.22);color:#f5e8d0}
+.btnw:hover{background:rgba(255,200,150,.2)}
+.btnsafe{display:block;width:100%;padding:14px 20px;background:rgba(130,90,190,.12);border:1px solid rgba(160,120,220,.22);border-radius:14px;color:#d8c4f8;font-size:13.5px;cursor:pointer;text-align:center;transition:all .25s;margin-bottom:6px;font-family:Georgia,serif}
+.btnsafe:hover{background:rgba(130,90,190,.22);transform:translateY(-1px)}
+.card{padding:18px 20px;margin-bottom:12px}
+.ct{font-size:11px;color:rgba(220,190,255,.5);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px}
+.cp{font-size:13.5px;line-height:1.85;color:#ddd0ee}
+.mb{padding:15px 18px;margin-bottom:8px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.065);font-size:13.5px;color:#ddd0ee;line-height:1.85;font-style:italic}
+.brc{text-align:center;padding:24px 0 18px}
+.brcircle{width:110px;height:110px;border-radius:50%;background:rgba(170,150,255,.12);border:1.5px solid rgba(170,150,255,.28);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:22px;transition:all 4s cubic-bezier(.4,0,.2,1);cursor:pointer}
+.brcircle.ex{width:158px;height:158px;background:rgba(170,150,255,.22);border-color:rgba(170,150,255,.45)}
+.brl{font-size:15px;color:#e8d5f5;margin-bottom:7px;min-height:24px;transition:all .4s}
+.brp{font-size:13px;color:rgba(200,180,220,.65);font-style:italic;min-height:38px;transition:opacity .5s}
+.env{padding:18px;margin-bottom:12px;cursor:pointer;transition:all .25s;border-radius:16px}
+.env:hover{background:rgba(255,255,255,.09);transform:translateY(-1px)}
+.etop{display:flex;align-items:center;gap:12px}
+.eic{font-size:26px}
+.etit{font-size:13.5px;color:#f0e0ff}
+.ehint{font-size:11px;color:rgba(200,180,220,.45);margin-top:2px}
+.elc{display:none;margin-top:15px;padding-top:15px;border-top:1px solid rgba(255,255,255,.07)}
+.elc.op{display:block;animation:fi .5s ease}
+.elc p{font-size:13px;line-height:2;color:#ddd0ee;margin-bottom:8px;font-style:italic}
+.esig{margin-top:12px;font-size:12px;color:rgba(200,180,220,.45);font-style:italic}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.rc{padding:15px 12px;border-radius:13px;background:rgba(255,150,190,.07);border:1px solid rgba(255,150,190,.14);text-align:center;cursor:pointer;transition:all .25s}
+.rc:hover{background:rgba(255,150,190,.16);transform:scale(1.03)}
+.ri{font-size:22px;margin-bottom:5px;display:block}
+.rt{font-size:12px;color:#f0d8e8;line-height:1.4}
+.pulse{width:76px;height:76px;border-radius:50%;background:rgba(190,150,255,.1);border:1px solid rgba(190,150,255,.2);margin:0 auto 18px;animation:pl 3s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-size:28px}
+@keyframes pl{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.1);opacity:1}}
+.sbig{background:rgba(90,70,130,.14);border:1px solid rgba(170,130,220,.2);border-radius:20px;padding:22px;margin-bottom:12px}
+.gitem{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.gitem:last-child{border-bottom:none}
+.gnum{font-size:21px;color:rgba(190,170,255,.35);font-weight:300;float:left;margin-right:11px;line-height:1}
+.gtxt{font-size:13px;color:#ddd0ee;line-height:1.65;padding-top:1px}
+.gsub{font-size:12px;color:rgba(200,180,220,.5)}
+.hc{padding:13px;margin-bottom:7px;border-radius:13px;background:rgba(100,120,210,.08);border:1px solid rgba(100,120,210,.18)}
+.hcn{font-size:13px;color:#d0dcff;font-weight:500}
+.hcd{font-size:12px;color:rgba(180,200,255,.5);margin-top:2px}
+.tl{display:flex;gap:14px;margin-bottom:18px}
+.tdot{width:10px;height:10px;border-radius:50%;background:rgba(200,140,220,.55);margin-top:5px;flex-shrink:0}
+.tdate{font-size:11px;color:rgba(200,180,220,.45);margin-bottom:3px}
+.ttxt{font-size:13px;color:#ddd0ee;line-height:1.75}
+.moon{text-align:center;font-size:52px;margin:18px 0;animation:mg 3.5s ease-in-out infinite}
+@keyframes mg{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+.vmsg{display:none;padding:20px;margin-top:4px}
+.vmsg.show{display:block;animation:fi .5s ease}
+.vmsg p{font-size:13.5px;line-height:1.95;color:#e8d5f5;font-style:italic}
+.moodrow{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.moodbtn{padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);cursor:pointer;font-size:20px;transition:all .2s;flex:1;text-align:center}
+.moodbtn:hover{background:rgba(255,255,255,.12);transform:scale(1.05)}
+.moodbtn.sel{border-color:rgba(220,160,200,.5);background:rgba(220,160,200,.14)}
+.moodresp{display:none;animation:fi .5s ease;padding:15px 17px;border-radius:14px;background:rgba(220,160,200,.07);border:1px solid rgba(220,160,200,.16);font-size:13.5px;color:#f0d8ee;line-height:1.8;font-style:italic}
+.moodresp.show{display:block}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(28,18,48,.96);backdrop-filter:blur(18px);border:1px solid rgba(180,140,220,.26);border-radius:22px;padding:11px 20px;font-size:12.5px;color:#e8d5f5;z-index:200;opacity:0;transition:opacity .4s;text-align:center;max-width:300px;pointer-events:none;line-height:1.5}
+#toast.show{opacity:1}
+footer{text-align:center;padding:30px 0 14px;font-size:12px;color:rgba(200,180,220,.28);line-height:1.9}
+.starwish{text-align:center;padding:14px 0;font-size:12px;color:rgba(200,180,255,.28);cursor:pointer;transition:color .3s}
+.starwish:hover{color:rgba(220,190,255,.6)}
+
+/* ── NEW: GALAXY CANVAS SCREEN ── */
+#galaxy-canvas{display:block;width:100%;border-radius:18px;cursor:crosshair;touch-action:none;border:1px solid rgba(255,255,255,.08)}
+.galaxy-label{text-align:center;font-size:12px;color:rgba(200,180,255,.4);margin-top:8px;font-style:italic}
+
+/* ── NEW: AFFIRMATIONS DECK ── */
+.deck-wrap{position:relative;height:200px;margin:16px 0}
+.deck-card{position:absolute;inset:0;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:28px;font-size:14.5px;line-height:1.9;color:#f0e0ff;font-style:italic;text-align:center;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .5s;cursor:pointer;border:1px solid rgba(255,255,255,.1)}
+.deck-card.bg0{background:rgba(100,60,160,.18)}
+.deck-card.bg1{background:rgba(60,80,160,.18)}
+.deck-card.bg2{background:rgba(120,50,130,.18)}
+.deck-card.bg3{background:rgba(50,90,130,.18)}
+.deck-card.hidden{opacity:0;transform:translateY(20px) scale(.95);pointer-events:none}
+.deck-hint{text-align:center;font-size:11.5px;color:rgba(200,180,220,.35);margin-top:6px}
+
+/* ── NEW: LOVE LETTER SCROLL ── */
+.scroll-letter{background:rgba(255,240,200,.05);border:1px solid rgba(255,220,160,.12);border-radius:18px;padding:24px;position:relative;overflow:hidden}
+.scroll-letter::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(255,200,150,.2),transparent)}
+.sl-p{font-size:13.5px;line-height:2.05;color:#ede0d4;font-style:italic;margin-bottom:10px}
+.sl-sig{font-size:12px;color:rgba(220,180,140,.5);margin-top:16px}
+
+/* ── NEW: HEART TAP ── */
+.heart-tap-area{display:flex;flex-direction:column;align-items:center;padding:20px 0}
+.big-heart{font-size:72px;cursor:pointer;transition:transform .15s;user-select:none;line-height:1}
+.big-heart:active{transform:scale(.88)}
+.heart-count{font-size:13px;color:rgba(220,180,220,.5);margin-top:10px;font-style:italic;min-height:22px;transition:opacity .3s}
+.heart-msg{font-size:14px;color:#f0d8e8;font-style:italic;margin-top:8px;min-height:22px;text-align:center;transition:opacity .4s;opacity:0}
+.heart-msg.show{opacity:1}
+
+/* ── NEW: PROMISE WALL ── */
+.promise-item{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.promise-item:last-child{border-bottom:none}
+.pcheck{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(200,160,220,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-size:11px;cursor:pointer;transition:all .3s}
+.pcheck.done{background:rgba(200,160,220,.25);border-color:rgba(200,160,220,.6)}
+.ptxt{font-size:13px;color:#ddd0ee;line-height:1.7}
+
+/* ── NEW: MUSIC PLAYER ── */
+.player{padding:20px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);text-align:center}
+.p-title{font-size:14px;color:#f0e0ff;margin-bottom:4px}
+.p-sub{font-size:12px;color:rgba(200,180,220,.45);margin-bottom:16px;font-style:italic}
+.p-bar-wrap{background:rgba(255,255,255,.07);border-radius:4px;height:4px;margin:12px 0;cursor:pointer;position:relative}
+.p-bar{height:4px;border-radius:4px;background:rgba(200,160,220,.5);transition:width .5s linear}
+.p-controls{display:flex;align-items:center;justify-content:center;gap:20px}
+.p-btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:50%;width:42px;height:42px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:#e8d5f5;transition:all .2s}
+.p-btn:hover{background:rgba(255,255,255,.14)}
+.p-btn.big{width:52px;height:52px;font-size:22px;background:rgba(200,150,220,.18);border-color:rgba(200,150,220,.3)}
+.wave{display:flex;gap:3px;align-items:center;justify-content:center;height:24px;margin-bottom:4px}
+.wbar{width:3px;border-radius:2px;background:rgba(200,160,220,.45);animation:wv 1.2s ease-in-out infinite}
+@keyframes wv{0%,100%{height:4px}50%{height:20px}}
+</style>
+
+<canvas id="sc"></canvas>
+<div id="pc"></div>
+<div id="toast"></div>
+
+<div class="app">
+
+<!-- ══════════ HOME ══════════ -->
+<div id="s-home" class="scr on">
+  <div class="ht">
+    <div class="hn">Cantinho da Julia</div>
+    <div class="hsub">um lugar só seu</div>
+    <div class="hline" style="width:40px;height:1px;background:rgba(220,160,200,.3);margin:0 auto"></div>
+  </div>
+  <div class="dph" id="dph"></div>
+  <div id="ticker"></div>
+  <div class="hmsg gl">
+    <p>Oi meu amorzinho… 🤍</p><br>
+    <p>Se você entrou aqui talvez hoje esteja difícil.<br>Então vem cá um pouquinho.<br>Respira.<br>Você não precisa enfrentar tudo sozinha.</p>
+    <p class="vsub">Esse cantinho foi feito pelo Victor pra cuidar de você mesmo de longe.</p>
+  </div>
+  <div class="card gl" style="padding:18px;margin-bottom:16px">
+    <div class="ct">como você está agora?</div>
+    <div class="moodrow">
+      <div class="moodbtn" onclick="mood(this,'sad')">😔</div>
+      <div class="moodbtn" onclick="mood(this,'anxious')">😟</div>
+      <div class="moodbtn" onclick="mood(this,'tired')">😮‍💨</div>
+      <div class="moodbtn" onclick="mood(this,'ok')">🌸</div>
+      <div class="moodbtn" onclick="mood(this,'good')">✨</div>
+    </div>
+    <div id="moodresp" class="moodresp"></div>
+  </div>
+  <div class="bg2">
+    <div class="bs gl2" onclick="go('sad')"><span class="ic">🌧️</span>Preciso de conforto</div>
+    <div class="bs gl2" onclick="go('anxiety')"><span class="ic">🫁</span>Modo ansiedade</div>
+    <div class="bs gl2" onclick="go('colica')"><span class="ic">🌡️</span>Modo cólica</div>
+    <div class="bs gl2" onclick="go('letters')"><span class="ic">💌</span>Cartinhas do Victor</div>
+    <div class="bs gl2" onclick="go('memories')"><span class="ic">🌸</span>Coisas boas</div>
+    <div class="bs gl2" onclick="go('reasons')"><span class="ic">✨</span>Por que eu te amo</div>
+    <div class="bs gl2" onclick="go('hug')"><span class="ic">🫂</span>Abraço virtual</div>
+    <div class="bs gl2" onclick="go('night')"><span class="ic">🌙</span>Modo madrugada</div>
+    <div class="bs gl2" onclick="go('affirmations')"><span class="ic">🃏</span>Afirmações</div>
+    <div class="bs gl2" onclick="go('promises')"><span class="ic">🤝</span>Promessas</div>
+    <div class="bs gl2" onclick="go('galaxy')"><span class="ic">🌌</span>Galáxia nossa</div>
+    <div class="bs gl2" onclick="go('music')"><span class="ic">🎵</span>Música da calma</div>
+  </div>
+  <button class="btnsafe" onclick="go('safe')">🤍 Se a dor ficar forte demais</button>
+  <div class="heart-tap-area" style="padding:14px 0">
+    <div style="font-size:12px;color:rgba(200,180,255,.3);margin-bottom:10px;font-style:italic">toca o coração pra sentir carinho</div>
+    <div class="big-heart" id="home-heart" onclick="tapHeart()">🤍</div>
+    <div class="heart-count" id="heart-count"></div>
+    <div class="heart-msg" id="heart-msg"></div>
+  </div>
+  <div class="starwish" onclick="makeWish()">✦ clica pra fazer um pedido às estrelas</div>
+  <footer>Feito com muito amor pelo Victor,<br>pro meu amorzinho Julia 🤍</footer>
+</div>
+
+<!-- ══════════ SAD ══════════ -->
+<div id="s-sad" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🌧️ Quando estiver triste</div></div>
+  <div class="sep"></div>
+  <div class="mb">"Você não precisa sorrir o tempo todo."</div>
+  <div class="mb">"Tudo bem descansar. O mundo pode esperar."</div>
+  <div class="mb">"Eu sei que dói. Não precisa fingir que não."</div>
+  <div class="mb">"Você não é um peso. Nunca foi."</div>
+  <div class="mb">"Mesmo nos dias ruins eu continuo escolhendo você."</div>
+  <div class="mb">"Seu coração merece carinho também, mozinho."</div>
+  <div class="mb">"Chorar é uma das coisas mais corajosas que existem."</div>
+  <div class="sep"></div>
+  <button class="btn" onclick="showVM()">💬 Ler algo que o Victor diria agora</button>
+  <div id="vm-box" class="vmsg gl"><p id="vm-txt"></p></div>
+  <div class="sep"></div>
+  <div class="card gl2"><div class="ct">lembre sempre</div><p class="cp">"Eu te amo de verdade. Não do jeito perfeito, mas do jeito honesto. E você merece esse amor todo dia."</p></div>
+  <button class="btnb btn" onclick="go('anxiety')" style="margin-top:8px">🫁 Ir pro modo ansiedade</button>
+</div>
+
+<!-- ══════════ ANXIETY ══════════ -->
+<div id="s-anxiety" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🫁 Modo ansiedade</div></div>
+  <div class="sep"></div>
+  <div class="brc">
+    <div class="brcircle" id="brc" onclick="startBreath('brc','brl','brp')">respira</div>
+    <div class="brl" id="brl">toca o círculo pra começar</div>
+    <div class="brp" id="brp">Você está segura aqui.</div>
+  </div>
+  <div class="sep"></div>
+  <div class="mb">"Nada precisa ser resolvido agora."</div>
+  <div class="mb">"Seu corpo só está cansado. Ele vai descansar."</div>
+  <div class="mb">"Esse momento vai passar. Ele sempre passa."</div>
+  <div class="mb">"Você não precisa ter todas as respostas."</div>
+  <div class="mb">"Respira. Uma coisa de cada vez, docinho."</div>
+  <div class="mb">"Ansiedade mente muito. Você não está em perigo."</div>
+  <div class="sep"></div>
+  <div class="card gl2"><div class="ct">técnica 4-7-8</div><p class="cp">Inspira pelo nariz contando até 4. Segura contando até 7. Solta pela boca contando até 8. Repete 3 vezes.</p></div>
+  <div class="card gl2"><div class="ct">técnica de ancoragem</div><p class="cp">Aperta um objeto próximo. Sinta a textura, temperatura, peso. Seu corpo está aqui, no presente.</p></div>
+</div>
+
+<!-- ══════════ COLICA ══════════ -->
+<div id="s-colica" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🌡️ Modo cólica</div></div>
+  <div class="sep"></div>
+  <div class="card gl" style="background:rgba(255,170,90,.06);border-color:rgba(255,180,110,.14);text-align:center;padding:22px">
+    <p style="font-size:15px;color:#f5e0cc;line-height:1.9">Oi meu neném… 🤍<br><br>Seu corpo tá pedindo calma agora.<br>E tudo bem. Você pode parar.</p>
+  </div>
+  <div class="sep"></div>
+  <div class="card gl2"><div class="ct">sugestões</div><p class="cp">🌊 Toma água com calma, devagar.</p></div>
+  <div class="card gl2"><p class="cp">🛋️ Deita ou encontra uma posição confortável.</p></div>
+  <div class="card gl2"><p class="cp">🌡️ Coloca algo quentinho na barriga — bolsa de água quente ou compressa.</p></div>
+  <div class="card gl2"><p class="cp">🍵 Chá morno de camomila ou erva-doce pode aliviar.</p></div>
+  <div class="card gl2"><p class="cp">💆 Respira fundo e solta devagar. Seu corpo agradece.</p></div>
+  <div class="card gl2"><p class="cp">📵 Deixa o celular um pouco de lado. Seu descanso vem primeiro.</p></div>
+  <div class="sep"></div>
+  <button class="btn" onclick="showCM()">💗 Receber carinho do Victor</button>
+  <div id="cm-box" class="vmsg gl"><p id="cm-txt"></p></div>
+</div>
+
+<!-- ══════════ HUG ══════════ -->
+<div id="s-hug" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🫂 Abraço virtual</div></div>
+  <div class="sep"></div>
+  <div style="text-align:center;padding:30px 20px 20px">
+    <div style="font-size:70px;animation:hb 2.2s ease-in-out infinite;display:inline-block;margin-bottom:20px">🫂</div>
+    <p style="font-size:15px;color:#f0e0ff;line-height:1.95;font-style:italic;margin-bottom:20px">Imagina eu chegando aí,<br>te abraçando bem forte<br>e dizendo que vai passar…<br><br>Você não está sozinha.<br>Eu te amo, mesmo de longe.</p>
+    <div class="sep"></div>
+    <p style="font-size:13px;color:rgba(200,180,220,.55);font-style:italic;margin-bottom:16px">toca os corações abaixo</p>
+    <div id="hug-hearts" style="display:flex;gap:16px;justify-content:center;font-size:36px">
+      <span style="cursor:pointer;animation:hb 2s ease-in-out infinite;animation-delay:0s" onclick="pingHeart(this)">🤍</span>
+      <span style="cursor:pointer;animation:hb 2s ease-in-out infinite;animation-delay:.3s" onclick="pingHeart(this)">🫶</span>
+      <span style="cursor:pointer;animation:hb 2s ease-in-out infinite;animation-delay:.6s" onclick="pingHeart(this)">💗</span>
+      <span style="cursor:pointer;animation:hb 2s ease-in-out infinite;animation-delay:.9s" onclick="pingHeart(this)">🌸</span>
+    </div>
+    <div id="hug-echo" style="min-height:28px;margin-top:14px;font-size:13px;color:#f0d8e8;font-style:italic;opacity:0;transition:opacity .4s"></div>
+  </div>
+  <div class="sep"></div>
+  <div class="mb">"Eu queria poder segurar sua mão agora."</div>
+  <div class="mb">"Você merece colo e carinho."</div>
+  <div class="mb">"Enquanto eu não posso estar aí, esse cantinho está."</div>
+  <div class="mb">"Eu te amo e isso não muda com a distância."</div>
+</div>
+
+<!-- ══════════ LETTERS ══════════ -->
+<div id="s-letters" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">💌 Cartinhas do Victor</div></div>
+  <div class="sep"></div>
+  <div class="env gl2" onclick="tl('l1')"><div class="etop"><div class="eic">💌</div><div><div class="etit">Pra quando se sentir um peso</div><div class="ehint">toca pra abrir</div></div></div>
+    <div class="elc" id="l1"><p>Oi meu amor…</p><p>Você nunca foi um peso pra mim. Nunca. Às vezes a gente carrega tanto que começa a acreditar que incomoda só de existir. Mas sua existência faz diferença pra mim de um jeito que não consigo explicar direito.</p><p>Você me faz sorrir de um jeito que eu nem sabia que era possível. Não precisa fazer nada pra merecer isso. É só você sendo você.</p><p>Descansa, meu amorzinho. Você já faz muito.</p><div class="esig">com amor, Victor 🤍</div></div>
+  </div>
+  <div class="env gl2" onclick="tl('l2')"><div class="etop"><div class="eic">💌</div><div><div class="etit">Pra quando a família estiver pesada</div><div class="ehint">toca pra abrir</div></div></div>
+    <div class="elc" id="l2"><p>Minha princesa…</p><p>Família às vezes dói de um jeito diferente. É um cansaço que vai fundo, porque a gente queria que fosse diferente. E não tem resposta certa pra isso.</p><p>Você não é responsável por consertar tudo. Não precisa ser forte o tempo inteiro. E você não precisa carregar isso sozinha.</p><p>Eu te amo e estou aqui.</p><div class="esig">com amor, Victor 🤍</div></div>
+  </div>
+  <div class="env gl2" onclick="tl('l3')"><div class="etop"><div class="eic">💌</div><div><div class="etit">Pra quando a escola sufoca</div><div class="ehint">toca pra abrir</div></div></div>
+    <div class="elc" id="l3"><p>Oi meu bem…</p><p>Sei que às vezes parece que não tem fim. E você ainda tenta dar conta de tudo. Mas meu amor, você não é uma máquina. Você precisa de descanso tanto quanto de esforço.</p><p>Cuidar de você mesma é a obrigação mais importante. Você vai chegar lá, mozinho. Um passo de cada vez.</p><div class="esig">com amor, Victor 🤍</div></div>
+  </div>
+  <div class="env gl2" onclick="tl('l4')"><div class="etop"><div class="eic">💌</div><div><div class="etit">Pra quando a saudade apertar</div><div class="ehint">toca pra abrir</div></div></div>
+    <div class="elc" id="l4"><p>Minha estrelinha…</p><p>Eu também sinto. Essa distância é difícil, mas ela não diminui nada do que eu sinto por você. Cada vez que você rir, eu quero estar lá. Cada vez que você chorar, eu quero segurar sua mão.</p><p>Esse cantinho existe por isso — pra você saber que eu te amo de verdade, todo dia. Segura um pouquinho mais, docinho.</p><div class="esig">com amor, Victor 🤍</div></div>
+  </div>
+  <div class="env gl2" onclick="tl('l5')"><div class="etop"><div class="eic">💌</div><div><div class="etit">Só porque eu te amo</div><div class="ehint">toca pra abrir</div></div></div>
+    <div class="elc" id="l5"><p>Minha vida…</p><p>Não precisa de motivo pra ler isso. Só queria dizer que você é especial de um jeito que vai além de qualquer coisa que eu consiga colocar em palavras.</p><p>Seu jeito de ser — mesmo nas partes que você não gosta de si mesma — é o que faz você ser você. E eu te amo assim. Obrigado por existir, por confiar em mim, por me deixar estar do seu lado.</p><p>Você merece tudo de bom, minha florzinha.</p><div class="esig">com amor, Victor 🤍</div></div>
+  </div>
+  <div class="env gl2" onclick="tl('l6')"><div class="etop"><div class="eic">💌</div><div><div class="etit">Pra quando estiver com raiva de si mesma</div><div class="ehint">toca pra abrir</div></div></div>
+    <div class="elc" id="l6"><p>Momozinho…</p><p>Você nunca deixaria de ser gentil com alguém que você ama. E você merece essa mesma gentileza — de si mesma.</p><p>Erros não te definem. Dias ruins não te definem. Você é muito mais do que seus piores momentos. Respira. Você não precisa se punir pra melhorar.</p><p>Eu te amo do jeito que você é agora, não só de quem você vai se tornar.</p><div class="esig">com amor, Victor 🤍</div></div>
+  </div>
+  <div class="env gl2" onclick="tl('l7')"><div class="etop"><div class="eic">💌</div><div><div class="etit">Carta de madrugada</div><div class="ehint">toca pra abrir</div></div></div>
+    <div class="elc" id="l7"><p>Oi meu amorzinho…</p><p>Sei que a madrugada às vezes faz tudo parecer maior e mais pesado. É que no silêncio, tudo ecoa mais.</p><p>Mas eu queria que você soubesse que, enquanto você lê isso, eu estaria acordado do seu lado se pudesse. Segurando sua mão. Dizendo que vai passar.</p><p>Porque vai. E eu te amo demais.</p><div class="esig">com amor, Victor 🤍</div></div>
+  </div>
+</div>
+
+<!-- ══════════ MEMORIES ══════════ -->
+<div id="s-memories" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🌸 Coisas boas</div></div>
+  <div class="sep"></div>
+  <div class="card gl" style="text-align:center;padding:20px"><p style="font-size:15px;color:#f5e6ff;line-height:1.9">Cada momento com você<br>é um presente que guardo.</p></div>
+  <div class="sep"></div>
+  <div class="tl"><div><div class="tdot"></div></div><div><div class="tdate">O começo de tudo</div><div class="ttxt">Quando nos conhecemos e eu percebi que havia algo muito especial acontecendo. Aquele nervosismo gostoso de querer que o outro gostasse de mim de volta.</div></div></div>
+  <div class="tl"><div><div class="tdot"></div></div><div><div class="tdate">Primeiras conversas</div><div class="ttxt">Mensagens que não tinham hora pra acabar. Quando eu ficava olhando pro celular esperando você responder e sorria quando aparecia.</div></div></div>
+  <div class="tl"><div><div class="tdot"></div></div><div><div class="tdate">Momentos quietos</div><div class="ttxt">As vezes que ficamos só existindo juntos, sem precisar falar nada. Esse conforto é raro e eu valorizo muito.</div></div></div>
+  <div class="tl"><div><div class="tdot"></div></div><div><div class="tdate">Quando você ri de verdade</div><div class="ttxt">Esse riso que vem do fundo — olhos fechados, sem cuidado com nada. Sempre vou querer causar esse riso.</div></div></div>
+  <div class="tl"><div><div class="tdot"></div></div><div><div class="tdate">Cada dia</div><div class="ttxt">Cada mensagem. Cada oi. Cada vez que você escolhe confiar em mim. Todos costurados na história mais bonita que já vivi.</div></div></div>
+  <div class="sep"></div>
+  <div class="card gl2" style="text-align:center"><p style="font-size:13px;color:rgba(200,180,220,.6)">"Você é minha memória favorita<br>e também meu plano favorito."</p></div>
+  <div class="sep"></div>
+  <div class="scroll-letter">
+    <p class="sl-p">"Tem momentos que ficam gravados de um jeito diferente. O jeito que a luz batia no seu rosto, o jeito que você falava de algo que gostava, o jeito que você sorriu quando percebeu que eu estava olhando.</p>
+    <p class="sl-p">Eu guardo tudo isso com muito cuidado.</p>
+    <p class="sl-p">São os tesouros mais importantes que tenho."</p>
+    <div class="sl-sig">— Victor, com eu te amo 🤍</div>
+  </div>
+</div>
+
+<!-- ══════════ REASONS ══════════ -->
+<div id="s-reasons" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">✨ Por que eu te amo</div></div>
+  <div class="sep"></div>
+  <div class="card gl" style="text-align:center;padding:18px;margin-bottom:16px"><p style="font-size:14.5px;color:#f5e6ff">Motivos pelos quais o Victor ama a Julia 🤍</p></div>
+  <div class="rg">
+    <div class="rc" onclick="rcFlip(this,'Você tem um jeito único que não existe em mais ninguém.')"><span class="ri">💫</span><span class="rt">Seu jeito único de ser</span></div>
+    <div class="rc" onclick="rcFlip(this,'Você é mais forte do que imagina — e eu vi isso de perto.')"><span class="ri">💪</span><span class="rt">Sua força, mesmo sem saber</span></div>
+    <div class="rc" onclick="rcFlip(this,'Seu sorriso muda o ambiente inteiro. Literalmente.')"><span class="ri">😊</span><span class="rt">Seu sorriso que ilumina</span></div>
+    <div class="rc" onclick="rcFlip(this,'Você ama de verdade. Com tudo. É lindo de ver.')"><span class="ri">💖</span><span class="rt">Seu coração enorme</span></div>
+    <div class="rc" onclick="rcFlip(this,'Eu te amo inteira — as partes bonitas e as que você esconde.')"><span class="ri">🌟</span><span class="rt">Até suas imperfeições</span></div>
+    <div class="rc" onclick="rcFlip(this,'Você pensa de um jeito que me faz crescer.')"><span class="ri">🧠</span><span class="rt">Sua inteligência</span></div>
+    <div class="rc" onclick="rcFlip(this,'Você cuida de quem ama com uma dedicação que é rara.')"><span class="ri">🤝</span><span class="rt">Como você cuida das pessoas</span></div>
+    <div class="rc" onclick="rcFlip(this,'Sua sensibilidade te faz enxergar o mundo de um jeito mais bonito.')"><span class="ri">🌸</span><span class="rt">Sua sensibilidade linda</span></div>
+    <div class="rc" onclick="rcFlip(this,'Me faz gargalhar do zero pra cem em segundos.')"><span class="ri">😂</span><span class="rt">Seu humor incrível</span></div>
+    <div class="rc" onclick="rcFlip(this,'De madrugada você é real. Sem filtro. É quando mais eu te amo.')"><span class="ri">🌙</span><span class="rt">Como você é de madrugada</span></div>
+    <div class="rc" onclick="rcFlip(this,'Com você eu me sinto em casa, não importa onde a gente esteja.')"><span class="ri">🏠</span><span class="rt">Como me faz sentir em casa</span></div>
+    <div class="rc" onclick="rcFlip(this,'Só por existir. Eu te amo por isso.')"><span class="ri">🤍</span><span class="rt">Sua existência, simplesmente</span></div>
+  </div>
+  <div id="reason-detail" style="display:none;padding:16px 18px;margin-top:12px;border-radius:14px;background:rgba(255,160,200,.09);border:1px solid rgba(255,160,200,.2);font-size:14px;color:#f5d0e8;font-style:italic;text-align:center;animation:fi .4s ease"></div>
+  <div class="sep"></div>
+  <div class="card gl" style="text-align:center"><p style="font-size:13px;color:rgba(200,180,220,.6)">"Eu poderia fazer uma lista infinita.<br>Resumindo: é você. Tudo em você.<br>Eu te amo."</p></div>
+</div>
+
+<!-- ══════════ NIGHT ══════════ -->
+<div id="s-night" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🌙 Modo madrugada</div></div>
+  <div class="moon">🌙</div>
+  <div class="card gl" style="text-align:center;padding:22px;background:rgba(15,10,35,.4)"><p style="font-size:15px;line-height:1.95;color:#e8d5f5">Você não está sozinha agora.<br><br>Mesmo que pareça que sim,<br>não é verdade.</p></div>
+  <div class="sep"></div>
+  <div class="mb">"Não precisa lutar contra tudo ao mesmo tempo."</div>
+  <div class="mb">"Só tenta sobreviver essa noite, meu amorzinho."</div>
+  <div class="mb">"Amanhã pode ser mais leve. Às vezes é."</div>
+  <div class="mb">"A madrugada mente — faz tudo parecer permanente. Não é."</div>
+  <div class="mb">"Seu coração está cansado. Isso é diferente de estar quebrado."</div>
+  <div class="mb">"Eu te amo mesmo daqui, mesmo agora, mesmo de longe."</div>
+  <div class="sep"></div>
+  <div class="brc">
+    <div class="brcircle" id="brc-n" style="width:90px;height:90px" onclick="startBreath('brc-n','brl-n','brp-n')">respira</div>
+    <div class="brl" id="brl-n" style="font-size:13px">toca pra respirar junto</div>
+    <div class="brp" id="brp-n">Você não está sozinha.</div>
+  </div>
+  <div class="sep"></div>
+  <button class="btnsafe" onclick="go('safe')">🤍 Se estiver muito difícil agora</button>
+</div>
+
+<!-- ══════════ AFFIRMATIONS ══════════ -->
+<div id="s-affirmations" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🃏 Afirmações</div></div>
+  <div class="sep"></div>
+  <div class="card gl" style="text-align:center;padding:16px"><p style="font-size:13px;color:rgba(200,180,220,.6)">toca o cartão pra virar o próximo</p></div>
+  <div class="deck-wrap" id="deck-wrap"></div>
+  <div class="deck-hint" id="deck-hint">toca pra avançar · <span id="deck-count">1</span> de <span id="deck-total"></span></div>
+  <div class="sep"></div>
+  <button class="btn" onclick="shuffleDeck()">🔀 Embaralhar</button>
+</div>
+
+<!-- ══════════ PROMISES ══════════ -->
+<div id="s-promises" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🤝 Promessas do Victor</div></div>
+  <div class="sep"></div>
+  <div class="card gl" style="text-align:center;padding:18px;margin-bottom:12px"><p style="font-size:14px;color:#f5e6ff;line-height:1.8">Essas são coisas que eu prometo a você.<br>Toca pra marcar quando sentir cada uma.</p></div>
+  <div class="card gl2" id="promise-list">
+    <div class="promise-item"><div class="pcheck" onclick="toggleP(this)"></div><div class="ptxt">Eu sempre vou me importar com o que você está sentindo, mesmo quando não consigo estar presente.</div></div>
+    <div class="promise-item"><div class="pcheck" onclick="toggleP(this)"></div><div class="ptxt">Eu nunca vou te fazer sentir que seus problemas são pequenos demais.</div></div>
+    <div class="promise-item"><div class="pcheck" onclick="toggleP(this)"></div><div class="ptxt">Eu te amo nos dias bons e também nos dias em que você não consegue amar a si mesma.</div></div>
+    <div class="promise-item"><div class="pcheck" onclick="toggleP(this)"></div><div class="ptxt">Eu sempre vou torcer por você — nos seus sonhos, nas suas recuperações, nos seus recomeços.</div></div>
+    <div class="promise-item"><div class="pcheck" onclick="toggleP(this)"></div><div class="ptxt">Eu nunca vou parar de criar espaços seguros pra você, mesmo que seja só digitalmente.</div></div>
+    <div class="promise-item"><div class="pcheck" onclick="toggleP(this)"></div><div class="ptxt">Eu te escolho. Todo dia. Independente de como o dia estiver.</div></div>
+    <div class="promise-item"><div class="pcheck" onclick="toggleP(this)"></div><div class="ptxt">Eu nunca vou deixar de falar que eu te amo, porque isso é verdade demais pra guardar.</div></div>
+  </div>
+</div>
+
+<!-- ══════════ GALAXY ══════════ -->
+<div id="s-galaxy" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🌌 Galáxia nossa</div></div>
+  <div class="sep"></div>
+  <div class="card gl" style="padding:16px;text-align:center;margin-bottom:12px"><p style="font-size:13px;color:rgba(200,180,220,.6)">toca pra adicionar estrelas ao nosso universo</p></div>
+  <canvas id="galaxy-canvas" width="380" height="300"></canvas>
+  <div class="galaxy-label" id="gal-label">Cada toque é um momento nosso 🌟</div>
+  <div class="sep"></div>
+  <div class="mb">"Eu te amo mais do que existem estrelas aqui."</div>
+  <div class="mb">"Nosso universo é feito de momentos pequenos que guardarei para sempre."</div>
+  <button class="btn" onclick="clearGalaxy()">✨ Limpar e recomeçar</button>
+</div>
+
+<!-- ══════════ MUSIC ══════════ -->
+<div id="s-music" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🎵 Música da calma</div></div>
+  <div class="sep"></div>
+  <div class="card gl" style="padding:18px;text-align:center;margin-bottom:14px"><p style="font-size:13px;color:rgba(200,180,220,.6)">Uma seleção pra te ajudar a desacelerar</p></div>
+  <div id="player-area"></div>
+  <div class="sep"></div>
+  <div class="mb">"Às vezes uma música certa resolve mais do que qualquer palavra."</div>
+  <div class="mb">"Deixa o som te levar por alguns minutos, mozinho."</div>
+</div>
+
+<!-- ══════════ SAFE ══════════ -->
+<div id="s-safe" class="scr">
+  <div class="nav-top"><button class="bk" onclick="go('home')">←</button><div class="nt">🤍 Se a dor ficar forte demais</div></div>
+  <div class="sep"></div>
+  <div class="pulse">🤍</div>
+  <div class="sbig">
+    <p style="font-size:14.5px;line-height:1.95;color:#e8d5f5;text-align:center">Oi meu amorzinho…<br><br>Antes de fazer qualquer coisa,<br>fica aqui comigo só mais um pouquinho, tá?<br><br>Respira devagar.<br>Você não precisa enfrentar esse momento sozinha.</p>
+  </div>
+  <div class="mb">"Essa dor pode diminuir com o tempo."</div>
+  <div class="mb">"Você merece receber cuidado genuíno."</div>
+  <div class="mb">"Seu coração está cansado, não sem valor."</div>
+  <div class="mb">"Um momento ruim não define sua vida inteira."</div>
+  <div class="mb">"Você é importante mesmo nos dias que não consegue sentir isso."</div>
+  <div class="mb">"Eu te amo. Isso não muda."</div>
+  <div class="sep"></div>
+  <div class="brc">
+    <div class="brcircle" id="brc-s" onclick="startBreath('brc-s','brl-s','brp-s')">respira</div>
+    <div class="brl" id="brl-s">toca o círculo</div>
+    <div class="brp" id="brp-s">Você está segura.</div>
+  </div>
+  <div class="sep"></div>
+  <button class="btn" onclick="tog('gr-box')">🌿 Quero me acalmar — exercício 5-4-3-2-1</button>
+  <div id="gr-box" style="display:none" class="card gl2">
+    <div class="ct">exercício 5-4-3-2-1</div>
+    <div class="gitem"><span class="gnum">5</span><div class="gtxt"><strong style="color:#e8d5f5">VEJA</strong><br><span class="gsub">5 coisas que você consegue ver agora.</span></div></div>
+    <div class="gitem"><span class="gnum">4</span><div class="gtxt"><strong style="color:#e8d5f5">TOQUE</strong><br><span class="gsub">4 coisas que você consegue tocar ou sentir.</span></div></div>
+    <div class="gitem"><span class="gnum">3</span><div class="gtxt"><strong style="color:#e8d5f5">OUÇA</strong><br><span class="gsub">3 sons que você consegue ouvir.</span></div></div>
+    <div class="gitem"><span class="gnum">2</span><div class="gtxt"><strong style="color:#e8d5f5">CHEIRO</strong><br><span class="gsub">2 cheiros que você consegue perceber.</span></div></div>
+    <div class="gitem"><span class="gnum">1</span><div class="gtxt"><strong style="color:#e8d5f5">SABOR</strong><br><span class="gsub">1 sabor que você consegue identificar.</span></div></div>
+    <div class="sep" style="margin:10px 0"></div>
+    <p style="font-size:12.5px;color:rgba(200,180,220,.55)">Toma um pouco de água. Tenta sentar ou deitar. Fica aqui por alguns minutos.</p>
+  </div>
+  <div class="sep"></div>
+  <button class="btn" onclick="showVC()">💗 Lembrar que o Victor se importa</button>
+  <div id="vc-box" class="vmsg gl"><p style="font-size:13.5px;line-height:1.95;color:#e8d5f5;font-style:italic">"Você importa pra mim.<br><br>Eu gosto da sua existência — toda ela.<br>Mesmo quando tudo parece pesado, eu continuo aqui.<br><br>Não precisa fingir estar bem comigo.<br>Você merece apoio de verdade, e eu quero te dar isso.<br><br>Eu te amo. Estou orgulhoso de você por estar aqui mesmo quando dói."</p></div>
+  <div class="sep"></div>
+  <div class="sbig" style="background:rgba(70,90,150,.1);border-color:rgba(110,130,210,.2)">
+    <div class="ct">pequenas razões pra continuar hoje</div>
+    <div class="mb" style="background:transparent;border:none;padding:6px 0">"Talvez amanhã tenha algo bom esperando."</div>
+    <div class="mb" style="background:transparent;border:none;padding:6px 0">"Ainda existem momentos que você não viveu."</div>
+    <div class="mb" style="background:transparent;border:none;padding:6px 0">"Você merece conhecer versões mais leves da sua vida."</div>
+    <div class="mb" style="background:transparent;border:none;padding:6px 0">"Seu futuro não acabou. Só ainda não chegou."</div>
+    <div class="mb" style="background:transparent;border:none;padding:6px 0">"Eu te amo e quero estar aqui pra todos os seus próximos capítulos."</div>
+  </div>
+  <div class="sep"></div>
+  <button class="btnb btn" onclick="tog('help-box')">🤍 Pedir ajuda</button>
+  <div id="help-box" style="display:none" class="card gl2">
+    <div class="ct">você merece apoio de verdade</div>
+    <p style="font-size:13px;color:#ddd0ee;margin-bottom:14px;line-height:1.75">Conversar com alguém de confiança pode aliviar muito. Pedir ajuda é um ato de coragem.</p>
+    <div class="hc"><div class="hcn">CVV — Centro de Valorização da Vida</div><div class="hcd">Ligue 188 · Gratuito, 24h · cvv.org.br</div></div>
+    <div class="hc"><div class="hcn">Alguém de confiança</div><div class="hcd">Um familiar ou amigo próximo que se importa.</div></div>
+    <div class="hc"><div class="hcn">Profissional de saúde mental</div><div class="hcd">Psicólogo ou psiquiatra. O CAPS oferece atendimento gratuito pelo SUS.</div></div>
+    <div class="hc"><div class="hcn">Victor</div><div class="hcd">Ele quer saber quando você não está bem. Manda mensagem.</div></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+</script>
+<style>@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}</style>
+
+<script>
+const DP=['Você merece descansar sem culpa.','Seu coração não precisa resolver tudo hoje.','Eu continuo aqui.','Você importa.','Meu neném merece paz.','Você é mais forte do que pensa.','Calma meu amorzinho, um passo de cada vez.','Momozinho, respira comigo.','Você não está sozinha nisso.','Seu esforço é visto e admirado.','Tudo bem não estar bem.','Você é muito mais do que seus dias difíceis.','Eu te amo, mesmo daqui.'];
+const TICKER=['Ei mozinho, bebe água 🤍','Orgulho de você por continuar.','Você já passou por outros dias difíceis. Passou.','Descansa um pouquinho, meu bem.','Seu coração é muito bonito.','Não precisa ser perfeita.','Um passo de cada vez, docinho.','Eu penso em você o tempo todo.','Você merece gentileza — inclusive de si mesma.','Eu te amo, minha florzinha.','Você é mais do que sabe.'];
+const VM=['Oi minha vida… Eu sei que hoje tá pesado. Mas eu queria que você soubesse que mesmo de longe, eu penso em você. Nos dias difíceis e nos dias bons. Você não é perfeita — e nem eu sou. Mas eu te amo de verdade. E eu escolho você, sempre.\n\nDescansa um pouquinho, docinho. Você merece.','Mozinho… Você carrega tanto. Às vezes eu fico aqui pensando: como ela aguenta? Mas você aguenta, sempre. Não porque é obrigada — porque você tem uma força que vai além do que você percebe.\n\nEu te amo e estou orgulhoso de você. Todo dia.','Meu amorzinho, você sabe o que eu mais admiro em você? É que você sente tudo de verdade. Você não finge. E sim, às vezes isso dói. Mas também é o que te faz tão especial.\n\nNão perde isso. Seu coração do jeito que é é muito bonito.','Oi bebê… Se você tá lendo isso é porque o dia tá difícil. E eu queria tanto poder chegar aí agora.\n\nComo não dá, fica com essa: eu te amo de verdade. Não do jeito perfeito, mas do jeito honesto. E você merece esse amor.','Minha princesa… Eu sei que às vezes parece que tudo é pesado demais. Que não tem jeito. Mas lembra: você já sobreviveu todos os seus piores dias. Todos eles.\n\nE eu continuei aqui. E vou continuar. Eu te amo.'];
+const CM=['Meu neném merece descanso e cuidado. Fica quietinha um pouquinho, tá? Eu te amo.','Queria poder chegar aí e cuidar de você agora. Te trazer um chá quentinho e ficar do seu lado. Mas como não dá, saiba que eu te amo e estou pensando em você.','Você tá sendo forte até cansada. Isso é demais, minha florzinha. Agora é hora de descansar. Eu te amo.','Fica deitada, mozinho. O mundo pode esperar. Você não pode. Eu te amo.'];
+const TOASTS=['Ei mozinho, bebe água 🤍','Orgulho de você por continuar.','Você passou por outros dias difíceis. Passou.','Descansa um pouquinho, meu bem.','Eu te amo, minha florzinha.','Não precisa resolver tudo agora.','Eu penso em você.'];
+const WISHES=['Que essa semana seja mais leve pra você 🌸','Que você encontre descanso hoje 🤍','Que a dor diminua logo, mozinho ✨','Que você se lembre do quanto é amada 💫','Que amanhã seja mais gentil com você 🌙','Que você sinta o quanto eu te amo 🌟'];
+const MOODR={sad:'Oi meu amorzinho… tudo bem estar triste. Não precisa lutar contra esse sentimento agora. Respira e vai devagar. Eu te amo. 🤍',anxious:'Respira comigo, mozinho. Inspira fundo… segura… solta devagar. Você está segura. Nada precisa ser resolvido agora. Eu estou aqui.',tired:'Você pode descansar. De verdade. Seu corpo e sua mente merecem uma pausa, minha vida. Não precisa se justificar. Eu te amo assim.',ok:'Que bom que você está aqui, docinho. Seja lá como você estiver, esse cantinho é seu. Eu te amo. 🌸',good:'Fico feliz em te ver bem! Guarda esse sentimento com carinho. Você merece todos os dias bons. Eu te amo. ✨'};
+const AFFIRMATIONS=['Você merece amor sem precisar ganhar.','Seu coração é forte o suficiente pra isso.','Eu te amo — não apesar de quem você é, mas por isso.','Você tem permissão pra descansar agora.','Você não precisa ser produtiva pra ter valor.','Errar não te torna menos digna de amor.','Você é completa do jeito que está.','Seu sentimento é válido, sempre.','Você é mais corajosa do que pensa.','Dias ruins não definem quem você é.','Você merece gentileza de você mesma.','Sua presença já é suficiente.','Você não está sozinha nessa.','Amanhã pode ser diferente — e vai.','Eu te amo de verdade. Isso é real.'];
+const HEART_MSGS=['Sentiu isso? É carinho real chegando até você. 🤍','Meu amorzinho. Eu te amo tanto.','Cada toque é um abraço virtual de longe.','Você merece sentir isso sempre.','Recebido com todo o amor do mundo.','Eu te amo, eu te amo, eu te amo.','Esse cantinho foi feito com muito amor pra você.'];
+const HECHOES=['Eu te amo 🤍','Você é incrível 🌸','Estou aqui ✨','Sempre 💗','Todo dia 🌟'];
+const TRACKS=[{title:'Chuva da madrugada',sub:'sons da natureza',dur:240},{title:'Piano suave',sub:'instrumental calmo',dur:185},{title:'Lo-fi para descansar',sub:'batidas lentas',dur:210},{title:'Oceano de calma',sub:'ondas e melodia',dur:260},{title:'Noite estrelada',sub:'ambient quieto',dur:195}];
+
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+document.getElementById('dph').textContent='"'+rand(DP)+'"';
+
+let tI=0;
+function nextT(){const t=document.getElementById('ticker');t.style.opacity=0;setTimeout(()=>{t.textContent='"'+TICKER[tI%TICKER.length]+'"';t.style.opacity=1;tI++;},400);}
+nextT();setInterval(nextT,7000);
+
+function go(s){document.querySelectorAll('.scr').forEach(x=>x.classList.remove('on'));document.getElementById('s-'+s).classList.add('on');window.scrollTo(0,0);schedToast();}
+function tl(id){document.getElementById(id).classList.toggle('op');}
+function tog(id){const e=document.getElementById(id);e.style.display=e.style.display==='none'?'block':'none';}
+function mood(el,t){document.querySelectorAll('.moodbtn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');const r=document.getElementById('moodresp');r.textContent=MOODR[t];r.classList.add('show');}
+function makeWish(){showToastMsg(rand(WISHES));}
+function tw(el,txt,i=0){el.textContent='';(function t(){if(i<txt.length){el.textContent+=txt[i++];setTimeout(t,20);}})();}
+function showVM(){const b=document.getElementById('vm-box'),t=document.getElementById('vm-txt');b.classList.add('show');tw(t,rand(VM));}
+function showCM(){const b=document.getElementById('cm-box'),t=document.getElementById('cm-txt');b.classList.add('show');tw(t,rand(CM));}
+function showVC(){document.getElementById('vc-box').classList.add('show');}
+
+const BPHRASES=[['Inspira…','Você está segura aqui.'],['Segura…','Nada precisa ser resolvido agora.'],['Solta…','Seu corpo pode descansar.'],['Inspira…','Você é mais leve do que pensa.'],['Segura…','Esse momento vai passar.'],['Solta…','Calma, mozinho. Estou aqui.']];
+const abr={};
+function startBreath(ci,li,pi){if(abr[ci])return;abr[ci]=true;const c=document.getElementById(ci),l=document.getElementById(li),p=document.getElementById(pi);const ph=[{l:'Inspira… (4s)',ex:true,d:4000},{l:'Segura… (4s)',ex:true,d:4000},{l:'Solta… (6s)',ex:false,d:6000}];let i=0,pi2=0;function nx(){const x=ph[i%3];l.textContent=x.l;c.textContent=x.ex?'🌬️':'😮‍💨';if(x.ex)c.classList.add('ex');else c.classList.remove('ex');p.style.opacity=0;setTimeout(()=>{p.textContent=BPHRASES[pi2%BPHRASES.length][1];p.style.opacity=1;},350);i++;pi2++;setTimeout(nx,x.d);}nx();}
+
+let hCount=0;
+function tapHeart(){hCount++;const h=document.getElementById('home-heart'),c=document.getElementById('heart-count'),m=document.getElementById('heart-msg');h.textContent=hCount%2===0?'🤍':'💗';c.textContent=hCount===1?'1 carinho enviado':`${hCount} carinhos enviados`;if(hCount%5===0){m.textContent=rand(HEART_MSGS);m.classList.add('show');setTimeout(()=>m.classList.remove('show'),4000);}
+h.style.transform='scale(1.25)';setTimeout(()=>h.style.transform='scale(1)',150);}
+
+function pingHeart(el){el.style.transform='scale(1.4)';setTimeout(()=>el.style.transform='scale(1)',200);const e=document.getElementById('hug-echo');e.textContent=rand(HECHOES);e.style.opacity=1;setTimeout(()=>e.style.opacity=0,3000);}
+
+function rcFlip(el,msg){const d=document.getElementById('reason-detail');d.textContent=msg;d.style.display='block';}
+
+function toggleP(el){el.classList.toggle('done');el.textContent=el.classList.contains('done')?'♡':'';}
+
+let toastT;
+function schedToast(){clearTimeout(toastT);toastT=setTimeout(()=>{showToastMsg(rand(TOASTS));schedToast();},15000+Math.random()*18000);}
+function showToastMsg(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4500);}
+schedToast();
+
+/* AFFIRMATIONS DECK */
+let deckIdx=0,deckArr=[];
+function shuffleDeck(){deckArr=[...AFFIRMATIONS].sort(()=>Math.random()-.5);deckIdx=0;renderDeck();}
+function renderDeck(){const w=document.getElementById('deck-wrap');w.innerHTML='';const tot=deckArr.length;document.getElementById('deck-total').textContent=tot;document.getElementById('deck-count').textContent=deckIdx+1;for(let i=Math.min(deckIdx+2,tot-1);i>=deckIdx;i--){const c=document.createElement('div');c.className='deck-card bg'+(i%4);c.textContent='"'+deckArr[i]+'"';const off=(i-deckIdx)*4;c.style.transform=`rotate(${(i-deckIdx)*1.5}deg) translateY(${off}px)`;if(i<deckIdx)c.classList.add('hidden');c.onclick=()=>{if(i===deckIdx&&deckIdx<tot-1){deckIdx++;renderDeck();}};w.appendChild(c);}document.getElementById('deck-count').textContent=deckIdx+1;}
+shuffleDeck();
+
+/* GALAXY */
+let galCtx,galStars=[];
+function initGalaxy(){const cv=document.getElementById('galaxy-canvas');if(!cv)return;galCtx=cv.getContext('2d');galCtx.fillStyle='#08081a';galCtx.fillRect(0,0,380,300);cv.addEventListener('click',gClick);cv.addEventListener('touchstart',e=>{e.preventDefault();const r=cv.getBoundingClientRect();Array.from(e.changedTouches).forEach(t=>addStar((t.clientX-r.left)*(380/r.width),(t.clientY-r.top)*(300/r.height)));},{passive:false});}
+function gClick(e){const r=e.target.getBoundingClientRect();addStar((e.clientX-r.left)*(380/r.width),(e.clientY-r.top)*(300/r.height));}
+function addStar(x,y){const types=['⭐','🌟','✦','·','♡','✿'];const t=types[Math.floor(Math.random()*types.length)];const s=Math.random()>.7?16:Math.random()>.5?12:8;galCtx.font=s+'px Georgia';galCtx.globalAlpha=.7+Math.random()*.3;galCtx.fillStyle=['#fff8ff','#ffe0f5','#d0d8ff','#fff0d0','#e0ffff'][Math.floor(Math.random()*5)];galCtx.fillText(t,x-s/2,y+s/2);galCtx.globalAlpha=1;galStars.push({x,y});const l=document.getElementById('gal-label');const msgs=['Cada toque é um momento nosso 🌟',`${galStars.length} momentos e contando 🌌`,'Nosso universo fica mais bonito a cada toque 🤍','Eu te amo tanto quanto tem estrelas aqui ✨'];l.textContent=galStars.length===1?'Começou a nossa galáxia 🌟':msgs[Math.min(galStars.length>10?1:0,msgs.length-1)];}
+function clearGalaxy(){if(!galCtx)return;galCtx.fillStyle='#08081a';galCtx.fillRect(0,0,380,300);galStars=[];document.getElementById('gal-label').textContent='Começando de novo — toca pra criar ✨';}
+setTimeout(initGalaxy,300);
+
+/* MUSIC PLAYER */
+let pTrack=0,pPlaying=false,pTime=0,pTimer=null;
+function initPlayer(){const a=document.getElementById('player-area');if(!a)return;renderPlayer();}
+function renderPlayer(){const a=document.getElementById('player-area');if(!a)return;const tr=TRACKS[pTrack];const pct=pPlaying?Math.min((pTime/tr.dur)*100,100):0;const mins=Math.floor(pTime/60),secs=pTime%60;const wbars=pPlaying?Array.from({length:7},(_,i)=>`<div class="wbar" style="animation-delay:${i*.12}s;height:${4+Math.random()*16}px"></div>`).join(''):'';a.innerHTML=`<div class="player">
+<div class="wave" id="wave">${wbars||'<div style="height:4px;width:3px;background:rgba(200,160,220,.2);border-radius:2px"></div>'.repeat(7)}</div>
+<div class="p-title">${tr.title}</div>
+<div class="p-sub">${tr.sub}</div>
+<div class="p-bar-wrap"><div class="p-bar" id="pbar" style="width:${pct}%"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(200,180,220,.4);margin-bottom:12px"><span>${mins}:${String(secs).padStart(2,'0')}</span><span>${Math.floor(tr.dur/60)}:${String(tr.dur%60).padStart(2,'0')}</span></div>
+<div class="p-controls">
+<button class="p-btn" onclick="prevTrack()">⏮</button>
+<button class="p-btn big" id="pp-btn" onclick="togglePlay()">${pPlaying?'⏸':'▶'}</button>
+<button class="p-btn" onclick="nextTrack()">⏭</button>
+</div></div>`;
+const tl2=TRACKS.map((t,i)=>`<div onclick="setTrack(${i})" style="padding:12px 14px;border-radius:12px;cursor:pointer;transition:all .2s;background:${i===pTrack?'rgba(200,150,220,.12)':'transparent'};border:1px solid ${i===pTrack?'rgba(200,150,220,.2)':'rgba(255,255,255,.05)'}"><div style="font-size:13px;color:#f0e0ff">${t.title}</div><div style="font-size:11px;color:rgba(200,180,220,.4);margin-top:2px">${t.sub}</div></div>`).join('');a.innerHTML+=`<div style="margin-top:12px;display:flex;flex-direction:column;gap:6px">${tl2}</div>`;}
+function togglePlay(){pPlaying=!pPlaying;if(pPlaying){pTimer=setInterval(()=>{pTime=Math.min(pTime+1,TRACKS[pTrack].dur);if(pTime>=TRACKS[pTrack].dur){pTime=0;pTrack=(pTrack+1)%TRACKS.length;}renderPlayer();},1000);}else{clearInterval(pTimer);}renderPlayer();}
+function prevTrack(){clearInterval(pTimer);pPlaying=false;pTime=0;pTrack=(pTrack-1+TRACKS.length)%TRACKS.length;renderPlayer();}
+function nextTrack(){clearInterval(pTimer);pPlaying=false;pTime=0;pTrack=(pTrack+1)%TRACKS.length;renderPlayer();}
+function setTrack(i){clearInterval(pTimer);pPlaying=false;pTime=0;pTrack=i;renderPlayer();}
+setTimeout(initPlayer,300);
+
+/* STARS BG */
+const cv=document.getElementById('sc'),cx=cv.getContext('2d');
+function rsz(){cv.width=window.innerWidth;cv.height=window.innerHeight;}rsz();window.addEventListener('resize',rsz);
+const stars2=Array.from({length:150},()=>({x:Math.random(),y:Math.random(),r:.3+Math.random()*1.6,a:Math.random()*Math.PI*2,sp:.0015+Math.random()*.002}));
+function ds(){cx.clearRect(0,0,cv.width,cv.height);stars2.forEach(s=>{s.a+=s.sp;const al=.18+.6*Math.abs(Math.sin(s.a));cx.beginPath();cx.arc(s.x*cv.width,s.y*cv.height,s.r,0,Math.PI*2);cx.fillStyle=`rgba(255,240,255,${al})`;cx.fill();});requestAnimationFrame(ds);}ds();
+
+const pc=document.getElementById('pc');
+function spawnH(){const h=document.createElement('div');h.className='hp';h.textContent=['♡','♡','✦','·','✿'][Math.floor(Math.random()*5)];h.style.left=Math.random()*100+'%';h.style.bottom='-20px';h.style.color=['rgba(255,200,220,.35)','rgba(200,180,255,.25)','rgba(255,240,200,.2)'][Math.floor(Math.random()*3)];const d=9+Math.random()*13;h.style.animationDuration=d+'s';h.style.animationDelay=Math.random()*3+'s';h.style.fontSize=(8+Math.random()*10)+'px';pc.appendChild(h);setTimeout(()=>h.remove(),(d+3)*1000);}
+setInterval(spawnH,2200);
+</script>
